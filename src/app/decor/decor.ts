@@ -10,7 +10,7 @@ function rng(seed: number): () => number {
   };
 }
 
-const COLORS = ['#ef4444', '#f59e0b', '#fde047', '#22c55e', '#38bdf8', '#a78bfa', '#f472b6', '#ffffff'];
+const COLORS = ['#f472b6', '#fde047', '#ec4899', '#67e8f9', '#c084fc', '#fbbf24', '#fb7185', '#fffbeb'];
 
 /** Decoración de fondo de la fiesta: rayos, banderines, estrellas, confeti y globos. */
 @Component({

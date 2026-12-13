@@ -1,13 +1,13 @@
 <div
-  class="absolute top-[45%] left-1/2 mt-[-95vmax] ml-[-95vmax] h-[190vmax] w-[190vmax] animate-decor-rays bg-[image:repeating-conic-gradient(from_0deg,rgba(255,255,255,0.16)_0_7deg,transparent_7deg_20deg)] [-webkit-mask-image:radial-gradient(circle,#000_0%,transparent_60%)] [mask-image:radial-gradient(circle,#000_0%,transparent_60%)] motion-reduce:animate-none"
+  class="absolute top-[45%] left-1/2 mt-[-95vmax] ml-[-95vmax] h-[190vmax] w-[190vmax] animate-decor-rays bg-[image:repeating-conic-gradient(from_0deg,rgba(253,224,71,0.08)_0_6deg,transparent_6deg_14deg,rgba(244,114,182,0.07)_14deg_20deg,transparent_20deg_30deg)] [-webkit-mask-image:radial-gradient(circle,#000_0%,transparent_60%)] [mask-image:radial-gradient(circle,#000_0%,transparent_60%)] motion-reduce:animate-none"
 ></div>
 
 <div
-  class="absolute top-0 right-0 left-0 box-border flex border-t-4 border-solid border-t-[rgba(255,255,255,0.55)] pt-[6px]"
+  class="absolute top-0 right-0 left-0 box-border flex border-t-4 border-solid border-t-[rgba(253,224,71,0.55)] pt-[6px]"
 >
   @for (c of flags; track $index) {
     <span
-      class="mx-[2px] h-[clamp(26px,4.5vw,52px)] flex-1 origin-top animate-decor-flag bg-[color:var(--c)] [clip-path:polygon(0_0,100%_0,50%_100%)] motion-reduce:animate-none"
+      class="mx-[2px] h-[clamp(26px,4.5vw,52px)] flex-1 origin-top animate-decor-flag bg-[color:var(--c)] [clip-path:polygon(0_0,100%_0,50%_100%)] [filter:drop-shadow(0_3px_6px_rgba(0,0,0,0.45))] motion-reduce:animate-none"
       [style.--c]="c"
       [style.--k]="$index"
     ></span>
@@ -16,7 +16,7 @@
 
 @for (s of stars; track $index) {
   <span
-    class="absolute animate-decor-twinkle text-[length:var(--sz)] text-[#fff8c5] [text-shadow:0_0_10px_#fde047] motion-reduce:animate-none"
+    class="absolute animate-decor-twinkle text-[length:var(--sz)] text-[#fef08a] [text-shadow:0_0_12px_#fde047,0_0_20px_rgba(244,114,182,0.45)] motion-reduce:animate-none"
     [style.left.%]="s.x"
     [style.top.%]="s.y"
     [style.--sz]="s.size + 'rem'"

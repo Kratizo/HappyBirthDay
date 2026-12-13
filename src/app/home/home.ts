@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Decor } from '../decor/decor';
-import { CENTER_PHOTO, ORBIT_PHOTOS } from '../photos';
+import { CENTER_PHOTO, ORBIT_COMPLIMENTS, ORBIT_PHOTOS, OrbitPhotoItem } from '../photos';
 import { SoundToggle } from '../sound/sound-toggle';
 import { SoundService } from '../sound/sound.service';
+import { PhotoModal } from './photo-modal';
 
 @Component({
   selector: 'app-home',
-  imports: [Decor, SoundToggle],
+  imports: [Decor, SoundToggle, PhotoModal],
   templateUrl: './home.html',
   host: { class: 'block [--spin:32s]' }
 })
@@ -20,10 +21,20 @@ export class Home {
   /** Foto central: public/photos/Central.jpg */
   protected readonly centerPhoto = CENTER_PHOTO;
 
-  /** 8 fotos que giran (ver photos.ts) */
+  /** Fotos que giran alrededor de la central (ver photos.ts) */
   protected readonly orbitPhotos = ORBIT_PHOTOS;
 
-  protected readonly emojis = ['🎂', '🎈', '🎁', '🎉', '🥳', '🍰', '✨', '🎊'];
+  protected readonly emojis = ['🎂', '🎈', '🎁', '🎉', '🥳', '🍰', '✨', '🎊', '💖'];
+
+  /** Datos completos de cada foto orbitante con su cumplido personalizado. */
+  protected readonly orbitItems: readonly OrbitPhotoItem[] = ORBIT_PHOTOS.map((src, i) => ({
+    src,
+    compliment: ORBIT_COMPLIMENTS[i] ?? 'Un recuerdo hermoso de alguien muy especial ✨💖',
+    emoji: this.emojis[i % this.emojis.length]
+  }));
+
+  /** Índice de la foto abierta en el modal (null cuando está cerrado). */
+  protected readonly selectedPhoto = signal<number | null>(null);
 
   /** Título dividido en palabras y letras para animar cada letra por separado. */
   protected readonly titleWords = computed(() => {
@@ -46,6 +57,17 @@ export class Home {
 
   protected markFailed(src: string): void {
     this.failed.update((s) => new Set(s).add(src));
+  }
+
+  /** Abre el modal con la foto completa en marco de tubo y su cumplido. */
+  protected openPhoto(index: number): void {
+    this.sound.pop();
+    this.sound.sparkle();
+    this.selectedPhoto.set(index);
+  }
+
+  protected closePhoto(): void {
+    this.selectedPhoto.set(null);
   }
 
   /** Clic en la foto central: música de cumpleaños + explosión de confeti. */

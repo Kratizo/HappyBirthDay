@@ -2,6 +2,21 @@
 
 @import 'tailwindcss';
 
+/* ---------- Tema unificado: noche estrellada de cumpleaños ---------- */
+:root {
+  --party-sky: radial-gradient(ellipse at 50% 0%, #2f1564 0%, #150834 46%, #070316 100%);
+  --party-sky-warm:
+    radial-gradient(circle at 50% 22%, rgba(244, 114, 182, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 50% 60%, rgba(253, 224, 71, 0.08) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 0%, #2f1564 0%, #150834 46%, #070316 100%);
+}
+
+html,
+body {
+  background-color: #070316;
+  color: #fffbeb;
+}
+
 /* ---------- Keyframes: gift + dog ---------- */
 @theme {
   @keyframes gift-breathe {
@@ -210,10 +225,10 @@
 
   @keyframes home-counter {
     from {
-      transform: rotate(calc(var(--i) * -45deg));
+      transform: rotate(calc(var(--i) * var(--step, 45deg) * -1));
     }
     to {
-      transform: rotate(calc(var(--i) * -45deg - 360deg));
+      transform: rotate(calc(var(--i) * var(--step, 45deg) * -1 - 360deg));
     }
   }
 
@@ -384,6 +399,118 @@
     }
     to {
       transform: translateY(-14px) rotate(6deg);
+    }
+  }
+
+  /* hint */
+  --animate-hint-fade-in: hint-fade-in 0.28s ease-out both;
+  --animate-hint-fade-out: hint-fade-out 0.25s ease-in forwards;
+  --animate-hint-pop-in: hint-pop-in 0.45s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+  --animate-hint-pop-out: hint-pop-out 0.24s ease-in forwards;
+  --animate-hint-steed-l: hint-steed-l 2.2s ease-in-out infinite;
+  --animate-hint-steed-r: hint-steed-r 2.2s ease-in-out -1.1s infinite;
+  --animate-hint-bounce: hint-bounce 2s ease-in-out infinite;
+  --animate-hint-glow: hint-glow 3.4s ease-in-out infinite;
+  --animate-hint-toast: hint-toast 3s ease-in-out forwards;
+
+  @keyframes hint-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hint-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hint-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes hint-pop-out {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(14px) scale(0.94);
+    }
+  }
+
+  @keyframes hint-steed-l {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-4deg);
+    }
+    50% {
+      transform: translateY(-7px) rotate(2deg);
+    }
+  }
+
+  @keyframes hint-steed-r {
+    0%,
+    100% {
+      transform: translateY(0) rotate(4deg);
+    }
+    50% {
+      transform: translateY(-7px) rotate(-2deg);
+    }
+  }
+
+  @keyframes hint-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes hint-glow {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes hint-toast {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) scale(0.88);
+    }
+    11% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    84% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
     }
   }
 }

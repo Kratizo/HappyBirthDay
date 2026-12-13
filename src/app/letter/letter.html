@@ -1,33 +1,47 @@
 <main
-  class="relative box-border flex min-h-dvh flex-col items-center gap-6 overflow-x-hidden bg-[radial-gradient(circle_at_50%_30%,#ff9ad5_0%,#a855f7_45%,#312e81_100%)] pt-[4.5rem] pr-4 pb-8 pl-4 [font-family:'Segoe_UI',system-ui,sans-serif] max-[900px]:gap-5 max-[900px]:pt-[calc(4.25rem_+_env(safe-area-inset-top))] max-[900px]:pr-[max(1rem,env(safe-area-inset-right))] max-[900px]:pb-[calc(2rem_+_env(safe-area-inset-bottom))] max-[900px]:pl-[max(1rem,env(safe-area-inset-left))]"
+  class="relative box-border flex min-h-dvh flex-col items-center gap-6 overflow-x-hidden bg-[image:var(--party-sky-warm)] pt-[4.5rem] pr-4 pb-8 pl-4 [font-family:'Segoe_UI',system-ui,sans-serif] max-[900px]:gap-5 max-[900px]:pt-[calc(4.25rem_+_env(safe-area-inset-top))] max-[900px]:pr-[max(1rem,env(safe-area-inset-right))] max-[900px]:pb-[calc(2rem_+_env(safe-area-inset-bottom))] max-[900px]:pl-[max(1rem,env(safe-area-inset-left))]"
 >
   <app-party-decor />
   <a
     routerLink="/fiesta"
-    class="absolute top-4 left-4 rounded-full bg-[rgba(255,255,255,0.2)] px-[0.9rem] py-[0.4rem] font-semibold text-white no-underline max-[481px]:top-[calc(0.75rem_+_env(safe-area-inset-top))] max-[481px]:left-3 max-[481px]:px-3 max-[481px]:py-[0.35rem] max-[481px]:text-[0.9rem] [&:hover]:bg-[rgba(255,255,255,0.35)]"
+    class="absolute top-4 left-4 z-10 rounded-full border-2 border-[#fde047]/50 bg-[#150834]/65 px-[0.9rem] py-[0.4rem] font-semibold text-[#fffbeb] no-underline shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-xs transition-[background-color,border-color] duration-200 max-[481px]:top-[calc(0.75rem_+_env(safe-area-inset-top))] max-[481px]:left-3 max-[481px]:px-3 max-[481px]:py-[0.35rem] max-[481px]:text-[0.9rem] hover:border-[#fde047] hover:bg-[#2f1564]/80"
     >← Volver</a
   >
   <app-sound-toggle />
 
-  <span
-    class="group/env relative block aspect-[3/2] w-[var(--ew)] flex-none rounded-[6px] bg-[#fbbf24] shadow-[0_8px_20px_rgba(0,0,0,0.35)] [--ew:150px] [perspective:600px] [transition:transform_0.25s] max-[481px]:[--ew:120px] [@media(max-height:500px)_and_(orientation:landscape)]:[--ew:90px]"
-    [class.open]="envelopeOpen()"
-  >
+  <div class="relative z-2 flex flex-col items-center gap-3">
     <span
-      class="absolute top-0 left-0 z-3 h-[58%] w-full origin-top bg-[#f97316] [clip-path:polygon(0_0,100%_0,50%_100%)] [transition:transform_0.7s_ease-in-out] group-[.open]/env:[transform:rotateX(180deg)]"
-    ></span>
-    <span class="absolute inset-0 z-2 rounded-[6px] bg-[#fde68a] [clip-path:polygon(0_0,50%_58%,100%_0,100%_100%,0_100%)]"></span>
-    <span
-      class="absolute top-[58%] left-1/2 z-4 text-[length:calc(var(--ew)_*_0.2)] [transform:translate(-50%,-50%)] [transition:opacity_0.3s] group-[.open]/env:opacity-0"
-      >🎂</span
+      class="group/env relative block aspect-[3/2] w-[var(--ew)] flex-none rounded-[6px] bg-[#fbbf24] shadow-[0_8px_20px_rgba(0,0,0,0.35)] [--ew:150px] [perspective:600px] [transition:transform_0.25s] max-[481px]:[--ew:120px] [@media(max-height:500px)_and_(orientation:landscape)]:[--ew:90px]"
+      [class.open]="envelopeOpen()"
     >
-  </span>
+      <span
+        class="absolute top-0 left-0 z-3 h-[58%] w-full origin-top bg-[#f97316] [clip-path:polygon(0_0,100%_0,50%_100%)] [transition:transform_0.7s_ease-in-out] group-[.open]/env:[transform:rotateX(180deg)]"
+      ></span>
+      <span class="absolute inset-0 z-2 rounded-[6px] bg-[#fde68a] [clip-path:polygon(0_0,50%_58%,100%_0,100%_100%,0_100%)]"></span>
+      <span
+        class="absolute top-[58%] left-1/2 z-4 text-[length:calc(var(--ew)_*_0.2)] [transform:translate(-50%,-50%)] [transition:opacity_0.3s] group-[.open]/env:opacity-0"
+        >🎂</span
+      >
+    </span>
+
+    <button
+      type="button"
+      class="cursor-pointer rounded-full border border-[#fde047]/45 bg-[#150834]/60 px-3.5 py-1 text-[0.82rem] font-semibold text-[#fef3c7] shadow-[0_4px_12px_rgba(0,0,0,0.4)] backdrop-blur-xs transition-[opacity,background-color,border-color] duration-300 hover:border-[#fde047] hover:bg-[#2f1564]/80"
+      [class.opacity-0]="!envelopeOpen() || done()"
+      [class.pointer-events-none]="!envelopeOpen() || done()"
+      [attr.tabindex]="!envelopeOpen() || done() ? -1 : 0"
+      (click)="skip()"
+    >
+      ✨ Toca la carta para leerla completa
+    </button>
+  </div>
 
   <article
-    class="relative z-1 box-border min-h-[min(55vh,28rem)] w-[min(92vw,640px)] origin-top cursor-pointer rounded-[6px] border-[3px] border-solid border-white bg-[#fffdf5] bg-[image:repeating-linear-gradient(transparent_0_1.9rem,rgba(236,111,179,0.18)_1.9rem_2rem)] p-[clamp(1.25rem,4vw,2.5rem)] opacity-0 shadow-[0_14px_40px_rgba(0,0,0,0.4)] outline-3 outline-offset-4 outline-[rgba(236,111,179,0.55)] outline-solid [transform:translateY(-70px)_scale(0.85)] [transition:opacity_0.8s_ease_0.6s,transform_1s_cubic-bezier(0.2,0.9,0.3,1.1)_0.6s] max-[900px]:w-[min(100%,640px)] max-[481px]:px-4 max-[481px]:py-5 [&.show]:opacity-100 [&.show]:[transform:none] [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0"
+    class="paper relative z-1 box-border min-h-[min(55vh,28rem)] w-[min(92vw,680px)] origin-top rounded-[6px] border-[3px] border-solid border-[#fde047]/75 bg-[#fffdf5] px-[clamp(1.5rem,5vw,3.25rem)] pt-[clamp(2.4rem,5vw,3.1rem)] pb-[clamp(2.2rem,4.5vw,3rem)] opacity-0 shadow-[0_18px_50px_rgba(0,0,0,0.6),0_0_32px_rgba(244,114,182,0.18)] outline-3 outline-offset-4 outline-[rgba(244,114,182,0.55)] outline-solid [--line:2.1rem] [background-image:linear-gradient(to_bottom,transparent_calc(var(--line)_-_1px),rgba(236,111,179,0.22)_calc(var(--line)_-_1px))] [background-origin:content-box] [background-size:100%_var(--line)] [transform:translateY(-70px)_scale(0.85)] [transition:opacity_0.8s_ease_0.6s,transform_1s_cubic-bezier(0.2,0.9,0.3,1.1)_0.6s] max-[900px]:w-[min(100%,680px)] max-[481px]:px-5 max-[481px]:pt-10 max-[481px]:pb-9 max-[481px]:[--line:1.95rem] [&.show]:opacity-100 [&.show]:[transform:none] [@media(max-height:500px)_and_(orientation:landscape)]:min-h-0"
     [class.show]="envelopeOpen()"
+    [class.cursor-pointer]="!done()"
     (click)="skip()"
-    title="Haz clic para ver todo el texto"
+    [attr.title]="done() ? null : 'Haz clic para ver todo el texto'"
   >
     <span
       class="pointer-events-none absolute top-[-14px] left-[-22px] h-[28px] w-[92px] bg-[image:repeating-linear-gradient(45deg,rgba(253,224,71,0.85)_0_8px,rgba(249,168,212,0.85)_8px_16px)] opacity-[0.92] shadow-[0_2px_5px_rgba(0,0,0,0.25)] [transform:rotate(-38deg)]"
@@ -61,18 +75,78 @@
       class="pointer-events-none absolute inset-[8px] rounded-[4px] border-2 border-dashed border-[rgba(168,85,247,0.4)]"
       aria-hidden="true"
     ></span>
-    <p
-      class="[overflow-wrap:anywhere] text-[length:clamp(1.05rem,2.6vw,1.4rem)] leading-8 whitespace-pre-wrap text-[#4a1d6a] [font-family:'Segoe_Print','Brush_Script_MT','Comic_Sans_MS',cursive]"
-      >{{ typed()
-      }}<span class="animate-letter-blink text-[#ec6fb3]" [class.hidden]="done()">|</span></p
+
+    <div
+      class="grid [font-family:'Segoe_Print','Chalkboard_SE','Bradley_Hand','Comic_Sans_MS',cursive]"
     >
+      <!-- Reserva el alto final de la carta para evitar saltos de diseño y fotos al escribir -->
+      <div class="pointer-events-none col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+        @for (b of blocks; track $index) {
+          @switch (b.kind) {
+            @case ('title') {
+              <h2
+                class="mb-[var(--line)] text-center text-[length:clamp(1.15rem,2.8vw,1.45rem)] leading-[var(--line)] font-bold tracking-[0.01em] text-[#9d174d] [text-wrap:balance]"
+              >
+                {{ b.text }}
+              </h2>
+            }
+            @case ('paragraph') {
+              <p
+                class="mb-[var(--line)] text-left text-[length:clamp(0.98rem,2.1vw,1.15rem)] leading-[var(--line)] text-[#4a1d6a] [overflow-wrap:break-word] [text-wrap:pretty]"
+              >
+                {{ b.text }}
+              </p>
+            }
+            @case ('signature') {
+              <footer
+                class="mb-0 text-right text-[length:clamp(1rem,2.2vw,1.18rem)] leading-[var(--line)] font-bold text-[#7e22ce] [text-wrap:balance]"
+              >
+                {{ b.text }}
+              </footer>
+            }
+          }
+        }
+      </div>
+
+      <!-- Carta visible con efecto máquina de escribir -->
+      <div class="text col-start-1 row-start-1">
+        @for (b of visibleBlocks(); track $index) {
+          @switch (b.kind) {
+            @case ('title') {
+              <h2
+                class="mb-[var(--line)] text-center text-[length:clamp(1.15rem,2.8vw,1.45rem)] leading-[var(--line)] font-bold tracking-[0.01em] text-[#9d174d] [text-wrap:balance]"
+              >
+                {{ b.text
+                }}@if (b.active) {<span #cursor class="animate-letter-blink font-normal text-[#ec6fb3]" aria-hidden="true">|</span>}
+              </h2>
+            }
+            @case ('paragraph') {
+              <p
+                class="mb-[var(--line)] text-left text-[length:clamp(0.98rem,2.1vw,1.15rem)] leading-[var(--line)] text-[#4a1d6a] [overflow-wrap:break-word] [text-wrap:pretty]"
+              >
+                {{ b.text
+                }}@if (b.active) {<span #cursor class="animate-letter-blink font-normal text-[#ec6fb3]" aria-hidden="true">|</span>}
+              </p>
+            }
+            @case ('signature') {
+              <footer
+                class="mb-0 text-right text-[length:clamp(1rem,2.2vw,1.18rem)] leading-[var(--line)] font-bold text-[#7e22ce] [text-wrap:balance]"
+              >
+                {{ b.text
+                }}@if (b.active) {<span #cursor class="animate-letter-blink font-normal text-[#ec6fb3]" aria-hidden="true">|</span>}
+              </footer>
+            }
+          }
+        }
+      </div>
+    </div>
   </article>
 
   <!-- Aparece cuando se termina de leer la carta -->
   @if (done()) {
     <button
       type="button"
-      class="group/leave relative z-6 inline-flex flex-none animate-letter-leave cursor-pointer items-center gap-[0.55rem] rounded-full border-3 border-solid border-white bg-[linear-gradient(135deg,#fb7185,#e11d48)] px-[1.9rem] py-[0.8rem] text-[length:clamp(1.05rem,3vw,1.3rem)] leading-none font-extrabold tracking-[0.02em] text-white shadow-[0_8px_20px_rgba(0,0,0,0.4),0_0_0_6px_rgba(255,255,255,0.15)] [font-family:'Segoe_UI',system-ui,sans-serif] disabled:cursor-default motion-reduce:animate-none! [&.shake]:animate-letter-shake [&:hover:not(:disabled)]:[filter:brightness(1.1)] [&:hover:not(:disabled)]:[transform:scale(1.06)]"
+      class="group/leave relative z-6 inline-flex flex-none animate-letter-leave cursor-pointer items-center gap-[0.55rem] rounded-full border-3 border-solid border-[#fde047] bg-[linear-gradient(135deg,#f472b6,#ec4899,#be123c)] px-[1.9rem] py-[0.8rem] text-[length:clamp(1.05rem,3vw,1.3rem)] leading-none font-extrabold tracking-[0.02em] text-white shadow-[0_10px_28px_rgba(236,72,153,0.5),0_0_0_6px_rgba(253,224,71,0.14)] [font-family:'Segoe_UI',system-ui,sans-serif] disabled:cursor-default motion-reduce:animate-none! [&.shake]:animate-letter-shake [&:hover:not(:disabled)]:[filter:brightness(1.1)] [&:hover:not(:disabled)]:[transform:scale(1.06)]"
       [class.shake]="leaving()"
       [disabled]="leaving()"
       (mouseenter)="sound.bloop()"
@@ -83,7 +157,7 @@
         aria-hidden="true"
         >🚪</span
       >
-      Ya te vas
+      ¿Ya te vas?
     </button>
   }
 
@@ -101,14 +175,15 @@
   </p>
 
   <div
-    class="contents max-[900px]:flex max-[900px]:w-full max-[900px]:max-w-[640px] max-[900px]:flex-wrap max-[900px]:items-center max-[900px]:justify-center max-[900px]:gap-x-4 max-[900px]:gap-y-5 max-[900px]:pt-2 max-[900px]:pb-4"
+    class="contents max-[1040px]:flex max-[1040px]:w-full max-[1040px]:max-w-[780px] max-[1040px]:flex-wrap max-[1040px]:items-center max-[1040px]:justify-center max-[1040px]:gap-x-5 max-[1040px]:gap-y-6 max-[1040px]:pt-2 max-[1040px]:pb-4 max-[540px]:gap-x-3.5 max-[540px]:gap-y-5"
   >
     <!-- Marcos de fotos dispersos alrededor de la carta -->
     @for (f of frames; track f.src) {
       <figure
-        class="absolute z-0 box-border w-[var(--w)] rounded-[4px] bg-white p-[calc(var(--w)_*_0.06)_calc(var(--w)_*_0.06)_calc(var(--w)_*_0.2)] opacity-0 shadow-[0_10px_26px_rgba(0,0,0,0.4)] [--w:calc(clamp(80px,13vw,190px)_*_var(--s))] [transform:rotate(var(--rot))_scale(0.2)] [transition:opacity_0.6s_ease_var(--d),transform_0.8s_cubic-bezier(0.2,1.5,0.4,1)_var(--d)] motion-reduce:animate-none! max-[900px]:relative max-[900px]:inset-auto! max-[900px]:flex-none max-[900px]:[--w:calc(clamp(96px,28vw,170px)_*_var(--s))] max-[481px]:[--w:calc(clamp(88px,42vw,150px)_*_var(--s))] [&.show]:animate-letter-drift [&.show]:opacity-100 [&.show]:[transform:rotate(var(--rot))_scale(1)] [&.show:hover]:[animation-play-state:paused] [&:hover]:z-2"
+        class="absolute z-0 box-border w-[var(--w)] cursor-pointer rounded-[6px] bg-[#fffdf9] p-[calc(var(--w)_*_0.05)_calc(var(--w)_*_0.05)_calc(var(--w)_*_0.15)] opacity-0 shadow-[0_14px_34px_rgba(0,0,0,0.6)] [--w:calc(clamp(165px,50vw_-_368px,285px)_*_var(--s))] [transform:rotate(var(--rot))_scale(0.2)] [transition:opacity_0.6s_ease_var(--d),transform_0.8s_cubic-bezier(0.2,1.5,0.4,1)_var(--d),scale_0.25s_ease,box-shadow_0.25s_ease] motion-reduce:animate-none! max-[1040px]:relative max-[1040px]:inset-auto! max-[1040px]:flex-none max-[1040px]:[--w:calc(clamp(190px,31vw,260px)_*_var(--s))] max-[540px]:[--w:calc(clamp(150px,42vw,220px)_*_var(--s))] [&.show]:animate-letter-drift [&.show]:opacity-100 [&.show]:[transform:rotate(var(--rot))_scale(1)] [&.show:hover]:[animation-play-state:paused] [&:hover]:z-2 hover:scale-[1.12] hover:ring-2 hover:ring-[#fde047]/80 hover:shadow-[0_20px_46px_rgba(0,0,0,0.7),0_0_24px_rgba(253,224,71,0.3)]"
         [class.show]="envelopeOpen()"
         [style.left]="f.left"
+        [style.right]="f.right"
         [style.top]="f.top"
         [style.--rot]="f.rot"
         [style.--s]="f.scale"
@@ -116,7 +191,7 @@
         (mouseenter)="sound.bloop()"
         (click)="sound.pop()"
       >
-        <div class="aspect-square overflow-hidden bg-[linear-gradient(135deg,#fde68a,#f9a8d4)]">
+        <div class="aspect-[4/5] overflow-hidden rounded-[2px] bg-[linear-gradient(135deg,#fde68a,#f9a8d4)]">
           @if (failed().has(f.src)) {
             <span class="grid h-full w-full place-items-center text-[length:calc(var(--w)_*_0.4)]">{{ f.emoji }}</span>
           } @else {
@@ -129,10 +204,10 @@
 
   <!-- Globos que suben desde abajo de la pantalla -->
   <div
-    class="pointer-events-none fixed inset-0 z-5 overflow-hidden max-[900px]:opacity-[0.55] motion-reduce:hidden"
+    class="pointer-events-none fixed inset-0 z-5 overflow-hidden max-[999px]:z-0 max-[999px]:opacity-[0.65] motion-reduce:hidden"
     aria-hidden="true"
   >
-    @for (b of balloons; track b.text) {
+    @for (b of balloons; track $index) {
       <div
         class="absolute bottom-[-300px] left-[calc(var(--x)_*_1%)] animate-letter-rise min-[1000px]:left-[calc(var(--xs)_*_1%)]"
         [style.--x]="b.x"

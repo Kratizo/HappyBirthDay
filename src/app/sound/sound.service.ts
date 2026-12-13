@@ -261,6 +261,20 @@ export class SoundService {
     this.tone(c, 2000, t + 0.1, 0.1, { type: 'triangle', to: 1500, vol: 0.12, attack: 0.005 });
   }
 
+  /** Estallido suave de fuego artificial con chisporroteo. */
+  firework(big = false): void {
+    const c = this.ready();
+    if (!c) return;
+    const t = c.currentTime;
+    this.tone(c, big ? 150 : 190, t, big ? 0.24 : 0.16, { to: 42, vol: big ? 0.16 : 0.09, attack: 0.004 });
+    this.noise(c, t, big ? 0.34 : 0.22, { vol: big ? 0.14 : 0.08, from: 4200, to: 1100, filter: 'bandpass' });
+    if (big) {
+      [1568, 2093, 2637].forEach((f, i) =>
+        this.tone(c, f, t + 0.08 + i * 0.055, 0.32, { type: 'triangle', vol: 0.055, attack: 0.006 })
+      );
+    }
+  }
+
   /** Trombón triste: "wah wah wah waaah". */
   sadTrombone(): void {
     const c = this.ready();

@@ -1,0 +1,241 @@
+<div
+  class="fixed inset-0 z-100 box-border grid place-items-center bg-[rgba(7,3,22,0.84)] p-2.5 backdrop-blur-[6px] sm:p-4"
+  [class]="closing() ? 'animate-hint-fade-out' : 'animate-hint-fade-in'"
+  (click)="close()"
+>
+  <section
+    class="relative box-border flex max-h-[calc(100dvh-1.25rem)] w-[min(100%,860px)] flex-col items-center justify-center overflow-hidden rounded-[26px] border-2 border-[#fde047]/45 bg-[image:var(--party-sky-warm)] px-3 pt-11 pb-4 font-[family-name:Segoe_UI,system-ui,sans-serif] text-[#fffbeb] shadow-[0_28px_80px_rgba(0,0,0,0.75)] sm:max-h-[calc(100dvh-2rem)] sm:px-8 sm:pt-12 sm:pb-5"
+    [class]="closing() ? 'animate-hint-pop-out' : 'animate-hint-pop-in'"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="photo-modal-caption"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Estrellitas titilantes -->
+    @for (s of stars; track $index) {
+      <span
+        class="pointer-events-none absolute animate-decor-twinkle text-[length:var(--sz)] text-[#fef08a] [text-shadow:0_0_12px_#fde047] motion-reduce:animate-none"
+        aria-hidden="true"
+        [style.left.%]="s.x"
+        [style.top.%]="s.y"
+        [style.--sz]="s.sz"
+        [style.--dur]="s.dur + 's'"
+        [style.--dl]="s.dl + 's'"
+        >✦</span
+      >
+    }
+
+    <!-- Encabezado compacto con indicador y botón cerrar -->
+    <span
+      class="absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#fde047]/45 bg-[#150834]/70 px-3.5 py-1 text-xs font-extrabold tracking-[0.06em] whitespace-nowrap text-[#fef3c7] uppercase shadow-[0_4px_12px_rgba(0,0,0,0.4)] backdrop-blur-xs"
+    >
+      {{ current().emoji }} Recuerdo {{ index() + 1 }} de {{ items().length }} ✨
+    </span>
+
+    <button
+      type="button"
+      class="absolute top-2.5 right-2.5 z-30 size-9 cursor-pointer rounded-full border-2 border-[#fde047]/55 bg-[#150834]/65 text-base font-bold text-[#fffbeb] backdrop-blur-xs transition-[transform,background-color,border-color] duration-200 hover:scale-[1.12] hover:rotate-90 hover:border-[#fde047] hover:bg-[#2f1564]/80 sm:top-3 sm:right-3"
+      aria-label="Cerrar"
+      (click)="close()"
+    >
+      ✕
+    </button>
+
+    <!-- Fila central: navegación + foto completa dentro del marco metálico de tubo -->
+    <div class="relative z-10 flex w-full items-center justify-center gap-2 sm:gap-5">
+      <button
+        type="button"
+        class="z-20 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-[#fde047]/55 bg-[#150834]/70 text-xl leading-none font-bold text-[#fef3c7] shadow-[0_6px_16px_rgba(0,0,0,0.45)] backdrop-blur-xs transition-[transform,background-color,border-color] duration-200 hover:scale-110 hover:border-[#fde047] hover:bg-[#2f1564]/85 max-[500px]:hidden sm:size-11 sm:text-2xl"
+        aria-label="Foto anterior"
+        (click)="prev()"
+      >
+        ‹
+      </button>
+
+      <!-- Marco de tubo plateado 3D ajustado exactamente a la foto completa -->
+      <div
+        class="group/pipe relative inline-block max-w-full cursor-pointer p-[16px] sm:p-[20px]"
+        role="button"
+        tabindex="0"
+        title="¡Toca la foto para girar la llave! ✨"
+        (click)="spinValve()"
+        (keydown.enter)="spinValve()"
+      >
+        <!-- Resplandor detrás del marco de tubo -->
+        <div
+          class="pointer-events-none absolute -inset-5 -z-1 animate-hint-glow rounded-[34px] bg-[radial-gradient(circle,rgba(253,224,71,0.3)_0%,rgba(244,114,182,0.2)_45%,transparent_72%)] blur-xl motion-reduce:animate-none"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Tubo superior -->
+        <span
+          class="pointer-events-none absolute inset-x-[12px] top-0 z-2 h-[16px] bg-[linear-gradient(180deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.45)] sm:h-[20px]"
+          aria-hidden="true"
+        ></span>
+        <!-- Tubo inferior -->
+        <span
+          class="pointer-events-none absolute inset-x-[12px] bottom-0 z-2 h-[16px] bg-[linear-gradient(180deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[0_7px_16px_rgba(0,0,0,0.55)] sm:h-[20px]"
+          aria-hidden="true"
+        ></span>
+        <!-- Tubo izquierdo -->
+        <span
+          class="pointer-events-none absolute inset-y-[12px] left-0 z-2 w-[16px] bg-[linear-gradient(90deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[4px_0_12px_rgba(0,0,0,0.45)] sm:w-[20px]"
+          aria-hidden="true"
+        ></span>
+        <!-- Tubo derecho -->
+        <span
+          class="pointer-events-none absolute inset-y-[12px] right-0 z-2 w-[16px] bg-[linear-gradient(90deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[-4px_0_12px_rgba(0,0,0,0.45)] sm:w-[20px]"
+          aria-hidden="true"
+        ></span>
+
+        <!-- Codos metálicos de 90° en las 4 esquinas -->
+        <span
+          class="pointer-events-none absolute -top-[3px] -left-[3px] z-3 size-[26px] rounded-tl-[16px] rounded-tr-[5px] rounded-br-[4px] rounded-bl-[5px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -top-[3px] -right-[3px] z-3 size-[26px] rounded-tl-[5px] rounded-tr-[16px] rounded-br-[5px] rounded-bl-[4px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -bottom-[3px] -left-[3px] z-3 size-[26px] rounded-tl-[5px] rounded-tr-[4px] rounded-br-[5px] rounded-bl-[16px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -right-[3px] -bottom-[3px] z-3 size-[26px] rounded-tl-[4px] rounded-tr-[5px] rounded-br-[16px] rounded-bl-[5px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+          aria-hidden="true"
+        ></span>
+
+        <!-- Bridas / anillos de unión metálicos -->
+        <span
+          class="pointer-events-none absolute -top-[2px] left-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -top-[2px] right-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -bottom-[2px] left-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute right-[28%] -bottom-[2px] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute top-[26%] -left-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute bottom-[26%] -left-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute top-[26%] -right-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute -right-[2px] bottom-[26%] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+          aria-hidden="true"
+        ></span>
+
+        <!-- Llave de paso decorativa en el tubo derecho -->
+        <span
+          class="pointer-events-none absolute top-[22%] -right-[20px] z-4 flex items-center sm:-right-[26px]"
+          aria-hidden="true"
+        >
+          <span class="h-[7px] w-[7px] bg-[linear-gradient(180deg,#64748b,#f8fafc,#334155)] sm:h-[8px] sm:w-[8px]"></span>
+          <svg
+            viewBox="0 0 44 44"
+            class="size-[24px] [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.5))] transition-transform duration-600 ease-out sm:size-[32px]"
+            [class.rotate-180]="valveSpin()"
+          >
+            <circle cx="22" cy="22" r="17" fill="none" stroke="#dc2626" stroke-width="5.5" />
+            <circle cx="22" cy="22" r="17" fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="14 26" />
+            <path d="M22 5 V39 M5 22 H39" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" />
+            <circle cx="22" cy="22" r="5" fill="#fde047" stroke="#92400e" stroke-width="2" />
+          </svg>
+        </span>
+
+        <!-- Foto completa sin recortes -->
+        <div
+          class="relative z-1 overflow-hidden rounded-[5px] border-[3px] border-[#1e293b] bg-[#1e1b4b] shadow-[inset_0_0_18px_rgba(0,0,0,0.7)]"
+        >
+          @if (failed().has(current().src)) {
+            <div
+              class="grid h-[min(56dvh,380px)] w-[min(68vw,320px)] place-items-center bg-[linear-gradient(135deg,#fde68a,#f9a8d4)] text-6xl"
+            >
+              {{ current().emoji }}
+            </div>
+          } @else {
+            <img
+              class="block max-h-[min(640px,calc(100dvh-15.5rem))] w-auto max-w-[min(74vw,620px)] object-contain transition-transform duration-500 group-hover/pipe:scale-[1.02] sm:max-h-[min(640px,calc(100dvh-16rem))]"
+              [src]="current().src"
+              [alt]="'Recuerdo ' + (index() + 1)"
+              (error)="markFailed(current().src)"
+            />
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="z-20 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-[#fde047]/55 bg-[#150834]/70 text-xl leading-none font-bold text-[#fef3c7] shadow-[0_6px_16px_rgba(0,0,0,0.45)] backdrop-blur-xs transition-[transform,background-color,border-color] duration-200 hover:scale-110 hover:border-[#fde047] hover:bg-[#2f1564]/85 max-[500px]:hidden sm:size-11 sm:text-2xl"
+        aria-label="Foto siguiente"
+        (click)="next()"
+      >
+        ›
+      </button>
+    </div>
+
+    <!-- Pequeño letrero con el cumplido para esta foto -->
+    <div class="relative z-10 mt-3.5 flex w-full max-w-[580px] items-center justify-center gap-2">
+      <button
+        type="button"
+        class="hidden size-9 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-[#fde047]/55 bg-[#150834]/70 text-xl leading-none font-bold text-[#fef3c7] max-[500px]:grid"
+        aria-label="Foto anterior"
+        (click)="prev()"
+      >
+        ‹
+      </button>
+
+      <div
+        class="relative box-border flex-1 rounded-2xl border-[4px] border-[#b45309] bg-[linear-gradient(180deg,#fffbeb_0%,#fef3c7_100%)] px-5 py-2.5 text-center text-[#451a03] shadow-[0_12px_28px_rgba(0,0,0,0.55),inset_0_0_0_2px_rgba(255,255,255,0.75)]"
+      >
+        <span
+          class="pointer-events-none absolute top-1.5 left-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute bottom-1.5 left-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        ></span>
+        <span
+          class="pointer-events-none absolute right-1.5 bottom-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        ></span>
+
+        <p
+          id="photo-modal-caption"
+          class="m-0 font-[family-name:Segoe_Print,Chalkboard_SE,Comic_Sans_MS,cursive] text-[clamp(0.92rem,2.1vw,1.1rem)] leading-[1.4] font-bold text-[#7c2d12]"
+        >
+          “{{ current().compliment }}”
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="hidden size-9 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-[#fde047]/55 bg-[#150834]/70 text-xl leading-none font-bold text-[#fef3c7] max-[500px]:grid"
+        aria-label="Foto siguiente"
+        (click)="next()"
+      >
+        ›
+      </button>
+    </div>
+  </section>
+</div>

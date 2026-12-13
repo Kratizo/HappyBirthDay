@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Decor } from '../decor/decor';
 import { HintModal } from '../hint/hint-modal';
@@ -6,6 +6,57 @@ import { LETTER_PHOTOS } from '../photos';
 import { SoundToggle } from '../sound/sound-toggle';
 import { SoundService } from '../sound/sound.service';
 import { DEDICATION } from './dedication';
+
+type BlockKind = 'title' | 'paragraph' | 'signature';
+
+interface LetterBlock {
+  kind: BlockKind;
+  text: string;
+  chars: string[];
+  start: number;
+  end: number;
+}
+
+interface VisibleBlock {
+  kind: BlockKind;
+  text: string;
+  active: boolean;
+}
+
+function splitGraphemes(text: string): string[] {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const seg = new Intl.Segmenter('es', { granularity: 'grapheme' });
+    return Array.from(seg.segment(text), (s) => s.segment);
+  }
+  return Array.from(text);
+}
+
+function buildLetterBlocks(): LetterBlock[] {
+  const raw: { kind: BlockKind; text: string }[] = [];
+  const title = DEDICATION.to.trim();
+  if (title) raw.push({ kind: 'title', text: title });
+
+  const paragraphs = DEDICATION.body
+    .trim()
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim())
+    .filter(Boolean);
+
+  for (const text of paragraphs) {
+    raw.push({ kind: 'paragraph', text });
+  }
+
+  const from = DEDICATION.from.trim();
+  if (from) raw.push({ kind: 'signature', text: from });
+
+  let offset = 0;
+  return raw.map((item) => {
+    const chars = splitGraphemes(item.text);
+    const start = offset;
+    offset += chars.length;
+    return { ...item, chars, start, end: offset };
+  });
+}
 
 @Component({
   selector: 'app-letter',
@@ -17,49 +68,141 @@ export class Letter implements OnInit, OnDestroy {
   protected readonly sound = inject(SoundService);
   protected readonly dedication = DEDICATION;
 
+  protected readonly blocks: readonly LetterBlock[] = buildLetterBlocks();
+  private readonly totalChars = this.blocks.at(-1)?.end ?? 0;
+
   protected readonly envelopeOpen = signal(false);
-  protected readonly typed = signal('');
+  protected readonly typingStarted = signal(false);
   protected readonly done = signal(false);
+  private readonly typedCount = signal(0);
+
+  /** Bloques visibles conforme avanza el efecto máquina de escribir. */
+  protected readonly visibleBlocks = computed<VisibleBlock[]>(() => {
+    const count = this.typedCount();
+    const started = this.typingStarted();
+    const finished = this.done();
+    const result: VisibleBlock[] = [];
+
+    for (let idx = 0; idx < this.blocks.length; idx++) {
+      const b = this.blocks[idx];
+      if (count <= b.start) {
+        if (idx === 0 && (started || count === 0)) {
+          result.push({ kind: b.kind, text: '', active: !finished });
+        }
+        break;
+      }
+      const sliceEnd = Math.min(b.chars.length, count - b.start);
+      const text = b.chars.slice(0, sliceEnd).join('');
+      const isLastVisible = count <= b.end || idx === this.blocks.length - 1;
+      result.push({ kind: b.kind, text, active: !finished && isLastVisible });
+    }
+    return result;
+  });
 
   /** El botón "ya te vas" hace un berrinche mientras suena el trombón triste. */
   protected readonly leaving = signal(false);
   /** Ventana con Tubo y la pista del regalo. */
   protected readonly showHint = signal(false);
 
+  private readonly cursorEl = viewChild<ElementRef<HTMLElement>>('cursor');
+
   /**
    * Fotos dispersas alrededor de la carta (ver photos.ts)
-   * (left/top en %, rot = giro, scale = tamaño relativo, delay = retraso de aparición).
+   * (left/right calculados según el margen lateral disponible, top en %,
+   * rot = giro, scale = tamaño relativo, delay = retraso de aparición).
    */
   protected readonly frames = [
-    { left: '3%', top: '10%', rot: '-8deg', scale: 1.0, delay: '1.0s', emoji: '🎈' },
-    { left: '15%', top: '30%', rot: '6deg', scale: 0.8, delay: '1.2s', emoji: '🎁' },
-    { left: '4%', top: '48%', rot: '-4deg', scale: 1.1, delay: '1.4s', emoji: '🥳' },
-    { left: '16%', top: '66%', rot: '9deg', scale: 0.85, delay: '1.6s', emoji: '🍰' },
-    { left: '5%', top: '82%', rot: '-10deg', scale: 0.95, delay: '1.8s', emoji: '🎉' },
-    { left: '77%', top: '8%', rot: '7deg', scale: 0.9, delay: '1.1s', emoji: '🎂' },
-    { left: '84%', top: '28%', rot: '-6deg', scale: 1.05, delay: '1.3s', emoji: '✨' },
-    { left: '79%', top: '47%', rot: '8deg', scale: 0.85, delay: '1.5s', emoji: '🎊' },
-    { left: '83%', top: '65%', rot: '-9deg', scale: 1.0, delay: '1.7s', emoji: '🎈' },
-    { left: '78%', top: '82%', rot: '5deg', scale: 0.9, delay: '1.9s', emoji: '🎁' }
-  ].map((f, i) => ({ ...f, src: LETTER_PHOTOS[i] }));
+    { side: 'left' as const, inset: 0.1, top: '6%', rot: '-7deg', scale: 1.02, delay: '1.0s', emoji: '🎈' },
+    { side: 'left' as const, inset: 0.72, top: '24.5%', rot: '5deg', scale: 0.96, delay: '1.2s', emoji: '🎁' },
+    { side: 'left' as const, inset: 0.14, top: '43%', rot: '-4deg', scale: 1.04, delay: '1.4s', emoji: '🥳' },
+    { side: 'left' as const, inset: 0.75, top: '61.5%', rot: '7deg', scale: 0.96, delay: '1.6s', emoji: '🍰' },
+    { side: 'left' as const, inset: 0.16, top: '80%', rot: '-8deg', scale: 1.0, delay: '1.8s', emoji: '🎉' },
+    { side: 'right' as const, inset: 0.14, top: '5%', rot: '6deg', scale: 0.98, delay: '1.1s', emoji: '🎂' },
+    { side: 'right' as const, inset: 0.72, top: '23.5%', rot: '-5deg', scale: 1.04, delay: '1.3s', emoji: '✨' },
+    { side: 'right' as const, inset: 0.1, top: '42%', rot: '7deg', scale: 0.96, delay: '1.5s', emoji: '🎊' },
+    { side: 'right' as const, inset: 0.7, top: '60.5%', rot: '-7deg', scale: 1.02, delay: '1.7s', emoji: '🎈' },
+    { side: 'right' as const, inset: 0.16, top: '79%', rot: '5deg', scale: 0.98, delay: '1.9s', emoji: '🎁' }
+  ].map((f, i) => {
+    const offset = `calc(14px + max(0px, 50vw - 368px - var(--w)) * ${f.inset})`;
+    return {
+      ...f,
+      left: f.side === 'left' ? offset : null,
+      right: f.side === 'right' ? offset : null,
+      src: LETTER_PHOTOS[i]
+    };
+  });
 
-  /** Globos que suben desde abajo con frases típicas de la cumpleañera. */
-  protected readonly balloons = [
-    { text: 'Que es una pendejada!', color: '#ef4444', x: 6, xs: 3, s: 1.1, dur: 17, delay: 1 },
-    { text: '¿Como asi? 🍰', color: '#f59e0b', x: 20, xs: 14, s: 1.0, dur: 20, delay: 4 },
-    { text: 'Mi nombre es Paola, no paula', color: '#10b981', x: 33, xs: 80, s: 1.15, dur: 16, delay: 7 },
-    { text: 'Que me cae mal la gente sapa 🐸', color: '#3b82f6', x: 46, xs: 90, s: 1.0, dur: 21, delay: 2 },
-    { text: 'Mmm Pollo spicy 🤤', color: '#ec4899', x: 58, xs: 8, s: 1.05, dur: 18, delay: 9 },
-    { text: 'Yo hablo si me hablan 💅🏽', color: '#8b5cf6', x: 70, xs: 85, s: 1.1, dur: 19, delay: 5 },
-    { text: '¡Feliz Cumpleaños, Pao Margarita! ✨', color: '#14b8a6', x: 82, xs: 18, s: 0.95, dur: 15, delay: 11 },
-    { text: 'No me pasa nada 🫩', color: '#f97316', x: 92, xs: 94, s: 1.0, dur: 22, delay: 3 },
-    { text: 'Nunca decis nada 😡', color: '#e11d48', x: 12, xs: 76, s: 1.15, dur: 18, delay: 13 },
-    { text: '¿Que recibo? 😳', color: '#2563eb', x: 27, xs: 5, s: 1.0, dur: 20, delay: 15 },
-    { text: 'Ya me caiste mal', color: '#d946ef', x: 52, xs: 88, s: 1.05, dur: 17, delay: 17 },
-    { text: 'Hoy mando yo 👑', color: '#eab308', x: 76, xs: 12, s: 0.95, dur: 19, delay: 8 },
-    { text: 'Mi favorito arroz con pollo 🤤', color: '#06b6d4', x: 40, xs: 82, s: 1.1, dur: 23, delay: 19 },
-    { text: '¡Yo seguire adelante!', color: '#84cc16', x: 64, xs: 2, s: 1.0, dur: 16, delay: 12 }
+  /**
+   * Frases de los globos que suben desde abajo.
+   * ✏️ EDITA O AGREGA MÁS FRASES AQUÍ: los colores, posiciones y tiempos se asignan automáticamente.
+   */
+  private readonly balloonPhrases: readonly string[] = [
+    'Que es una pendejada!',
+    '¿Como asi? 🍰',
+    'Mi nombre es Paola, no paula',
+    'Que me cae mal la gente sapa 🐸',
+    'Mmm Pollo spicy 🤤',
+    'Yo hablo si me hablan 💅🏽',
+    '¡Feliz Cumpleaños, Pao Margarita! ✨',
+    'No me pasa nada 🫩',
+    'Nunca decis nada 😡',
+    '¿Que recibo? 😳',
+    'Ya me caiste mal',
+    'ah?',
+    'Mi favorito arroz con pollo 🤤',
+    '¡Yo seguire adelante!',
+    // ✏️ Nuevos globos: cambia o agrega aquí todas las frases que quieras
+    'Soy pobre 💵 😢',
+    'Ya te vas? 😭',
+    'Es que solo yo veo que estas raro 😡',
+    'Se me va caer la pierna 😢',
+    'O sea no te salio del corazon? 😡',
+    'A mi me alimentan 🤩',
+    'Soy una modelo 😶‍🌫️🫢',
+    'Brillas con luz propia 🌟',
+    '¡A disfrutar tu día, Pao! 🎈',
+    'Te quiero un montón 💕✨'
   ];
+
+  /** Globos generados a partir de `balloonPhrases` distribuidos en ambos lados de la carta. */
+  protected readonly balloons = (() => {
+    const colors = [
+      '#ef4444',
+      '#f59e0b',
+      '#10b981',
+      '#3b82f6',
+      '#ec4899',
+      '#8b5cf6',
+      '#14b8a6',
+      '#f97316',
+      '#e11d48',
+      '#06b6d4',
+      '#d946ef',
+      '#eab308',
+      '#6366f1',
+      '#84cc16'
+    ];
+    const leftLanes = [2, 12, 6, 16, 4, 14, 9, 18];
+    const rightLanes = [80, 90, 76, 86, 93, 78, 88, 83];
+    const scales = [1.08, 1.0, 1.12, 0.98, 1.05, 1.1, 0.96, 1.02];
+    const durs = [18, 21, 17, 22, 19, 20, 16, 23];
+
+    return this.balloonPhrases.map((text, i) => {
+      const isLeft = i % 2 === 0;
+      const laneIdx = Math.floor(i / 2);
+      const xs = isLeft ? leftLanes[laneIdx % leftLanes.length] : rightLanes[laneIdx % rightLanes.length];
+      const x = 4 + ((i * 19) % 88);
+      return {
+        text,
+        color: colors[i % colors.length],
+        x,
+        xs,
+        s: scales[i % scales.length],
+        dur: durs[i % durs.length],
+        delay: +(0.6 + i * 1.05).toFixed(2)
+      };
+    });
+  })();
 
   protected readonly failed = signal<ReadonlySet<string>>(new Set());
 
@@ -67,9 +210,9 @@ export class Letter implements OnInit, OnDestroy {
     this.failed.update((s) => new Set(s).add(src));
   }
 
-  private readonly fullText = `${DEDICATION.to}\n\n${DEDICATION.body}\n\n${DEDICATION.from}`;
   private readonly timers: ReturnType<typeof setTimeout>[] = [];
-  private interval?: ReturnType<typeof setInterval>;
+  private typingTimer?: ReturnType<typeof setTimeout>;
+  private lastCursorDocBottom = 0;
 
   ngOnInit(): void {
     // La música se vuelve suave (caja de música) mientras se lee la carta.
@@ -88,7 +231,7 @@ export class Letter implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.timers.forEach(clearTimeout);
-    clearInterval(this.interval);
+    clearTimeout(this.typingTimer);
     this.sound.setMood('party');
   }
 
@@ -115,8 +258,9 @@ export class Letter implements OnInit, OnDestroy {
   /** Un clic en la carta muestra todo el texto de inmediato. */
   protected skip(): void {
     if (this.done()) return;
-    clearInterval(this.interval);
-    this.typed.set(this.fullText);
+    clearTimeout(this.typingTimer);
+    this.typingStarted.set(true);
+    this.typedCount.set(this.totalChars);
     this.finish();
   }
 
@@ -128,15 +272,61 @@ export class Letter implements OnInit, OnDestroy {
   }
 
   private startTyping(): void {
-    let i = 0;
-    this.interval = setInterval(() => {
-      i++;
-      this.typed.set(this.fullText.slice(0, i));
-      if (this.fullText[i - 1].trim()) this.sound.tick();
-      if (i >= this.fullText.length) {
-        clearInterval(this.interval);
-        this.finish();
+    this.typingStarted.set(true);
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.skip();
+      return;
+    }
+    this.stepTyping();
+  }
+
+  private stepTyping(): void {
+    const next = this.typedCount() + 1;
+    this.typedCount.set(next);
+
+    const block = this.blocks.find((b) => next > b.start && next <= b.end);
+    const char = block ? block.chars[next - block.start - 1] : '';
+    const blockEnded = block ? next === block.end : false;
+
+    if (char.trim()) this.sound.tick();
+    this.followReadingCursor();
+
+    if (next >= this.totalChars) {
+      this.finish();
+      return;
+    }
+
+    let delay = 38;
+    if (blockEnded) {
+      delay = 420;
+    } else if (char === '.' || char === '!' || char === '?') {
+      delay = 220;
+    } else if (char === ',' || char === ';' || char === ':') {
+      delay = 110;
+    }
+
+    this.typingTimer = setTimeout(() => this.stepTyping(), delay);
+  }
+
+  /** Acompaña suavemente la lectura si la línea actual se acerca al borde inferior. */
+  private followReadingCursor(): void {
+    if (typeof window === 'undefined' || typeof requestAnimationFrame === 'undefined') return;
+    requestAnimationFrame(() => {
+      if (this.done()) return;
+      const el = this.cursorEl()?.nativeElement;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const docBottom = Math.round(rect.bottom + window.scrollY);
+      if (docBottom <= this.lastCursorDocBottom + 8) return;
+      this.lastCursorDocBottom = docBottom;
+
+      const vh = window.innerHeight;
+      if (rect.bottom > vh - 110 && rect.bottom < vh + 130) {
+        window.scrollBy({
+          top: rect.bottom - (vh - 150),
+          behavior: 'smooth'
+        });
       }
-    }, 55);
+    });
   }
 }

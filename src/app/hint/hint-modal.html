@@ -1,10 +1,10 @@
 <div
-  class="fixed inset-0 z-100 box-border grid place-items-center bg-[rgba(20,8,45,0.72)] p-4 backdrop-blur-[4px]"
+  class="fixed inset-0 z-100 box-border grid place-items-center bg-[rgba(7,3,22,0.84)] p-2 backdrop-blur-[6px] sm:p-3"
   [class]="closing() ? 'animate-hint-fade-out' : 'animate-hint-fade-in'"
   (click)="close()"
 >
   <section
-    class="relative box-border flex max-h-[calc(100dvh-2rem)] w-[min(100%,440px)] flex-col items-center overflow-y-auto overflow-x-hidden rounded-[26px] border-[3px] border-white/85 bg-[radial-gradient(circle_at_20%_12%,rgba(255,255,255,0.35)_0_2px,transparent_3px),radial-gradient(circle_at_80%_22%,rgba(255,255,255,0.4)_0_2px,transparent_3px),radial-gradient(circle_at_62%_8%,rgba(255,255,255,0.3)_0_1.5px,transparent_3px),linear-gradient(170deg,#6d28d9_0%,#a855f7_55%,#f472b6_100%)] pt-4 font-[family-name:Segoe_UI,system-ui,sans-serif] shadow-[0_24px_70px_rgba(0,0,0,0.55)]"
+    class="relative box-border flex h-[calc(100dvh-1rem)] max-h-[960px] w-[min(100%,1120px)] flex-col overflow-hidden rounded-[26px] border-2 border-[#fde047]/40 bg-[image:var(--party-sky)] font-[family-name:Segoe_UI,system-ui,sans-serif] shadow-[0_28px_80px_rgba(0,0,0,0.75)] sm:h-[calc(100dvh-1.5rem)] [@media(max-height:560px)]:h-auto [@media(max-height:560px)]:max-h-[calc(100dvh-1rem)] [@media(max-height:560px)]:overflow-y-auto"
     [class]="closing() ? 'animate-hint-pop-out' : 'animate-hint-pop-in'"
     role="dialog"
     aria-modal="true"
@@ -13,107 +13,323 @@
   >
     <button
       type="button"
-      class="absolute right-[0.6rem] top-[0.6rem] z-6 size-[2.2rem] cursor-pointer rounded-full border-2 border-white/70 bg-white/22 text-base text-white transition-transform duration-200 hover:rotate-90 hover:scale-[1.12]"
+      class="absolute top-2.5 right-2.5 z-30 size-9 cursor-pointer rounded-full border-2 border-[#fde047]/55 bg-[#150834]/65 text-base font-bold text-[#fffbeb] backdrop-blur-xs transition-[transform,background-color,border-color] duration-200 hover:scale-[1.12] hover:rotate-90 hover:border-[#fde047] hover:bg-[#2f1564]/80 sm:top-3 sm:right-3"
       aria-label="Cerrar"
       (click)="close()"
-    >✕</button>
+    >
+      ✕
+    </button>
 
-    <!-- Confeti al terminar de leer -->
-    @if (done()) {
-      <div class="pointer-events-none absolute inset-0 z-5 overflow-hidden motion-reduce:hidden" aria-hidden="true">
-        @for (c of confetti; track $index) {
-          <span
-            class="animate-hint-fall absolute -top-8 text-[1.3rem]"
-            [style.left.%]="c.x"
-            [style.animation-delay]="c.d + 's'"
-            [style.animation-duration]="c.dur + 's'"
-          >{{ c.e }}</span>
+    <div
+      #stageRef
+      class="relative flex h-full w-full flex-col items-center justify-between px-3 pb-3 sm:px-5 sm:pb-4 [@media(max-height:560px)]:h-auto [@media(max-height:560px)]:gap-3"
+    >
+      <!-- Lienzo de estrellas y fuegos artificiales (incluye las frases formadas con chispas) -->
+      <canvas
+        #fireworksCanvas
+        class="pointer-events-none absolute inset-0 z-1 size-full"
+        aria-hidden="true"
+      ></canvas>
+
+      <!-- Zona despejada de cielo nocturno para los fuegos artificiales con frases -->
+      <div
+        #skyRef
+        class="relative z-10 flex h-[clamp(96px,16dvh,155px)] w-full shrink-0 cursor-pointer flex-col items-center justify-center px-10 pt-2 text-center select-none"
+        title="Haz clic en el cielo para lanzar más fuegos artificiales 🎆"
+        (click)="onSkyClick($event)"
+      >
+        <p class="sr-only">Fuegos artificiales: ¡Feliz Cumpleaños! Te quiero mucho, Pao Margarita.</p>
+        @if (reducedMotion()) {
+          <p class="m-0 text-[clamp(1.25rem,3.4vw,2.2rem)] font-black text-[#fde047] [text-shadow:0_0_20px_rgba(244,114,182,0.85)]">
+            🎆 ¡Feliz Cumpleaños! 🎆
+          </p>
+          <p class="mt-0.5 mb-0 text-[clamp(1rem,2.5vw,1.5rem)] font-extrabold text-[#fbcfe8] [text-shadow:0_0_18px_rgba(253,224,71,0.75)]">
+            Te quiero mucho, Pao Margarita ✨
+          </p>
         }
       </div>
-    }
 
-    <div class="relative z-2 flex w-full items-end justify-center gap-2 overflow-hidden pt-[26px] max-[400px]:[zoom:0.82]">
-      <!-- Perrito 1 (izquierda) -->
+      <!-- Foto gigante enmarcada dentro de un marco metálico de tubo (ocupa todo el alto disponible) -->
       <div
-        class="mb-3 box-border size-20 flex-none -rotate-6 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_14px_rgba(0,0,0,0.4)] transition-transform delay-200 duration-[750ms] ease-[cubic-bezier(0.25,1.55,0.4,1)] motion-reduce:duration-10"
-        [class]="stage() >= 1 ? 'translate-y-0 animate-hint-bob' : 'translate-y-[250%]'"
+        class="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center py-1 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,1.35,0.4,1)] motion-reduce:duration-10 [@media(max-height:560px)]:flex-none"
+        [class]="stage() >= 1 ? 'scale-100 opacity-100' : 'translate-y-6 scale-92 opacity-0'"
       >
-        <img class="size-full object-cover object-[50%_35%]" [src]="photos.dogLeft" alt="Perrito 1" />
+        <!-- Marco de tubo plateado 3D -->
+        <div
+          class="group/pipe relative box-border aspect-[4/5] h-full max-h-[560px] max-w-[78vw] cursor-pointer p-[16px] sm:p-[20px] [@media(max-height:560px)]:h-[240px]"
+          role="button"
+          tabindex="0"
+          title="Toca la foto para descubrir mensajitos secretos ✨"
+          (click)="celebratePhoto()"
+          (keydown.enter)="celebratePhoto()"
+          (keydown.space)="$event.preventDefault(); celebratePhoto()"
+        >
+          <!-- Resplandor detrás del marco de tubo -->
+          <div
+            class="pointer-events-none absolute -inset-5 -z-1 animate-hint-glow rounded-[36px] bg-[radial-gradient(circle,rgba(253,224,71,0.34)_0%,rgba(244,114,182,0.22)_42%,transparent_72%)] blur-xl motion-reduce:animate-none"
+            aria-hidden="true"
+          ></div>
+
+          <!-- Tubo superior -->
+          <span
+            class="pointer-events-none absolute inset-x-[12px] top-0 z-2 h-[16px] bg-[linear-gradient(180deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.45)] sm:h-[20px]"
+            aria-hidden="true"
+          ></span>
+          <!-- Tubo inferior -->
+          <span
+            class="pointer-events-none absolute inset-x-[12px] bottom-0 z-2 h-[16px] bg-[linear-gradient(180deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[0_7px_16px_rgba(0,0,0,0.55)] sm:h-[20px]"
+            aria-hidden="true"
+          ></span>
+          <!-- Tubo izquierdo -->
+          <span
+            class="pointer-events-none absolute inset-y-[12px] left-0 z-2 w-[16px] bg-[linear-gradient(90deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[4px_0_12px_rgba(0,0,0,0.45)] sm:w-[20px]"
+            aria-hidden="true"
+          ></span>
+          <!-- Tubo derecho -->
+          <span
+            class="pointer-events-none absolute inset-y-[12px] right-0 z-2 w-[16px] bg-[linear-gradient(90deg,#3b4452_0%,#94a3b8_14%,#f8fafc_33%,#cbd5e1_52%,#64748b_82%,#2e3642_100%)] shadow-[-4px_0_12px_rgba(0,0,0,0.45)] sm:w-[20px]"
+            aria-hidden="true"
+          ></span>
+
+          <!-- Codos metálicos de 90° en las 4 esquinas -->
+          <span
+            class="pointer-events-none absolute -top-[3px] -left-[3px] z-3 size-[26px] rounded-tl-[16px] rounded-tr-[5px] rounded-br-[4px] rounded-bl-[5px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -top-[3px] -right-[3px] z-3 size-[26px] rounded-tl-[5px] rounded-tr-[16px] rounded-br-[5px] rounded-bl-[4px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -bottom-[3px] -left-[3px] z-3 size-[26px] rounded-tl-[5px] rounded-tr-[4px] rounded-br-[5px] rounded-bl-[16px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -right-[3px] -bottom-[3px] z-3 size-[26px] rounded-tl-[4px] rounded-tr-[5px] rounded-br-[16px] rounded-bl-[5px] border-2 border-[#334155] bg-[radial-gradient(circle_at_35%_35%,#ffffff_0%,#cbd5e1_36%,#64748b_74%,#334155_100%)] shadow-[0_5px_12px_rgba(0,0,0,0.55)] sm:size-[32px]"
+            aria-hidden="true"
+          ></span>
+
+          <!-- Bridas / anillos de unión metálicos en los 4 tubos -->
+          <span
+            class="pointer-events-none absolute -top-[2px] left-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -top-[2px] right-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -bottom-[2px] left-[28%] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute right-[28%] -bottom-[2px] z-3 h-[20px] w-[11px] rounded-[3px] border-x-2 border-[#334155] bg-[linear-gradient(180deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[24px] sm:w-[12px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute top-[26%] -left-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute bottom-[26%] -left-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute top-[26%] -right-[2px] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute -right-[2px] bottom-[26%] z-3 h-[11px] w-[20px] rounded-[3px] border-y-2 border-[#334155] bg-[linear-gradient(90deg,#475569_0%,#e2e8f0_25%,#ffffff_40%,#94a3b8_72%,#334155_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] sm:h-[12px] sm:w-[24px]"
+            aria-hidden="true"
+          ></span>
+
+          <!-- Llave de paso decorativa en el tubo derecho -->
+          <span
+            class="pointer-events-none absolute top-[20%] -right-[20px] z-4 flex items-center sm:-right-[28px]"
+            aria-hidden="true"
+          >
+            <span class="h-[7px] w-[7px] bg-[linear-gradient(180deg,#64748b,#f8fafc,#334155)] sm:h-[9px] sm:w-[9px]"></span>
+            <svg
+              viewBox="0 0 44 44"
+              class="size-[24px] [filter:drop-shadow(0_4px_6px_rgba(0,0,0,0.5))] transition-transform duration-600 ease-out sm:size-[34px]"
+              [class.rotate-180]="valveSpin()"
+            >
+              <circle cx="22" cy="22" r="17" fill="none" stroke="#dc2626" stroke-width="5.5" />
+              <circle cx="22" cy="22" r="17" fill="none" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="14 26" />
+              <path d="M22 5 V39 M5 22 H39" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" />
+              <circle cx="22" cy="22" r="5" fill="#fde047" stroke="#92400e" stroke-width="2" />
+            </svg>
+          </span>
+
+          <!-- Contenedor gigante de la foto principal -->
+          <div
+            class="relative z-1 size-full overflow-hidden rounded-[5px] border-[3px] border-[#1e293b] bg-[#1e1b4b] shadow-[inset_0_0_18px_rgba(0,0,0,0.7)]"
+          >
+            <img
+              class="block size-full object-cover object-[50%_14%] transition-transform duration-500 group-hover/pipe:scale-[1.03]"
+              [src]="photos.tube"
+              alt="Pao Margarita"
+            />
+
+            <!-- Mensajitos secretos que duran 3 segundos al hacer clic en la foto -->
+            @for (msg of activePhotoMsg() ? [activePhotoMsg()!] : []; track msg.id) {
+              <div
+                class="pointer-events-none absolute inset-x-2.5 bottom-2.5 z-20 flex justify-center sm:inset-x-3 sm:bottom-3"
+                role="status"
+                aria-live="polite"
+              >
+                <p
+                  class="m-0 max-w-full animate-hint-toast rounded-2xl border-2 border-[#fde047] bg-[linear-gradient(135deg,rgba(21,8,52,0.94),rgba(131,24,67,0.92))] px-3.5 py-2 text-center font-[family-name:Segoe_Print,Chalkboard_SE,Comic_Sans_MS,cursive] text-[clamp(0.84rem,1.75vw,1.02rem)] leading-snug font-bold text-[#fffbeb] shadow-[0_10px_28px_rgba(0,0,0,0.65),0_0_20px_rgba(244,114,182,0.45)] backdrop-blur-sm motion-reduce:animate-none"
+                >
+                  {{ msg.text }}
+                </p>
+              </div>
+            }
+          </div>
+        </div>
       </div>
 
+      <!-- Sección inferior: Cartel informativo de la pista escoltado por los dos perritos corceles -->
       <div
-        class="relative box-border flex w-[250px] justify-center pb-[14px] pt-[124px] transition-transform duration-[750ms] ease-[cubic-bezier(0.25,1.55,0.4,1)] max-[380px]:origin-bottom motion-reduce:duration-10"
-        [class]="stage() >= 1 ? 'translate-y-0' : 'translate-y-[105%]'"
+        class="relative z-10 mt-2 grid w-full max-w-[980px] shrink-0 grid-cols-[auto_40px_minmax(0,580px)_40px_auto] items-center justify-center transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,1.3,0.4,1)] motion-reduce:duration-10 max-[760px]:grid-cols-2 max-[760px]:gap-x-5 max-[760px]:gap-y-2"
+        [class]="stage() >= 1 ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'"
       >
-        <!-- Cuerpo: tubo plateado -->
-        <div
-          class="absolute inset-x-0 bottom-0 top-4 z-1 rounded-t-lg bg-[linear-gradient(90deg,#5b6574_0%,#aeb7c4_14%,#f4f6f9_30%,#d3d9e1_48%,#98a2b0_74%,#5b6574_100%)] shadow-[inset_0_-10px_18px_rgba(0,0,0,0.18)]"
+        <!-- Corcel 1: Perrito izquierdo -->
+        <button
+          type="button"
+          class="group/dog relative flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 max-[760px]:justify-self-end"
+          title="¡Guau! 🐾"
+          (click)="sound.squeak()"
+        >
+          <span
+            class="relative block size-[clamp(96px,13.5dvh,138px)] animate-hint-steed-l overflow-hidden rounded-full border-[4px] border-[#fde047] bg-white shadow-[0_10px_24px_rgba(0,0,0,0.55),0_0_20px_rgba(253,224,71,0.3)] ring-[3px] ring-[#b45309] transition-transform duration-200 group-hover/dog:scale-105 motion-reduce:animate-none max-[760px]:size-[clamp(76px,10.5dvh,104px)]"
+          >
+            <img class="size-full object-cover object-[50%_35%]" [src]="photos.dogLeft" alt="Corcel perrito 1" />
+          </span>
+          <span
+            class="z-2 -mt-2.5 rounded-full border-2 border-[#fde047] bg-[linear-gradient(135deg,#b45309,#78350f)] px-2.5 py-0.5 text-[0.68rem] font-extrabold tracking-[0.06em] text-[#fef3c7] uppercase shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+          >
+            🐾 Corcel 1
+          </span>
+        </button>
+
+        <!-- Riendas doradas izquierdas que conectan al corcel 1 con el cartel -->
+        <svg
+          viewBox="0 0 44 68"
+          class="h-[64px] w-[40px] overflow-visible [filter:drop-shadow(0_3px_5px_rgba(0,0,0,0.5))] max-[760px]:hidden"
           aria-hidden="true"
         >
-          <!-- Borde (boca) del tubo -->
-          <span class="absolute -left-[10px] -right-[10px] -top-[14px] h-[34px] rounded-[10px] bg-[linear-gradient(90deg,#4b5563_0%,#c3cbd6_16%,#ffffff_32%,#d9dee6_52%,#9aa4b2_78%,#4b5563_100%)] shadow-[0_4px_8px_rgba(0,0,0,0.3),inset_0_-4px_0_rgba(0,0,0,0.15)]"></span>
-          <!-- Brillo vertical -->
-          <span class="absolute bottom-[18px] left-[14px] top-[26px] w-3 rounded-lg bg-white/55"></span>
-          <!-- Anillos del tubo -->
-          <span class="absolute inset-x-0 top-[130px] h-[9px] bg-[linear-gradient(90deg,#4b5563_0%,#aab3c0_16%,#eef1f5_32%,#c4cbd6_52%,#8b95a4_78%,#4b5563_100%)] shadow-[0_2px_3px_rgba(0,0,0,0.25),inset_0_-2px_0_rgba(0,0,0,0.15)]"></span>
-          <span class="absolute inset-x-0 bottom-[22px] h-[9px] bg-[linear-gradient(90deg,#4b5563_0%,#aab3c0_16%,#eef1f5_32%,#c4cbd6_52%,#8b95a4_78%,#4b5563_100%)] shadow-[0_2px_3px_rgba(0,0,0,0.25),inset_0_-2px_0_rgba(0,0,0,0.15)]"></span>
-        </div>
+          <path d="M-2 18 Q22 30 46 18" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M-2 18 Q22 30 46 18" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="M-2 48 Q22 56 46 48" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+          <circle cx="42" cy="18" r="3.8" fill="#fde047" stroke="#92400e" stroke-width="1.6" />
+          <circle cx="42" cy="48" r="3.8" fill="#fde047" stroke="#92400e" stroke-width="1.6" />
+        </svg>
 
-        <!-- Cara del tubo (foto "tubo") -->
+        <!-- Cartel informativo con la pista del regalo -->
         <div
-          class="absolute left-1/2 top-[26px] z-2 box-border size-[92px] -translate-x-1/2 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_4px_10px_rgba(0,0,0,0.4)]"
+          class="relative box-border w-full rounded-2xl border-[4px] border-[#b45309] bg-[linear-gradient(180deg,#fffbeb_0%,#fef3c7_100%)] px-4 pt-3 pb-2.5 text-[#451a03] shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_0_0_2px_rgba(255,255,255,0.75)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.2,1.4,0.4,1)] max-[760px]:col-span-2 max-[760px]:row-start-2"
+          [class]="stage() >= 2 ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
+          [class.cursor-pointer]="!done()"
+          [attr.title]="done() ? null : 'Toca el cartel para ver la pista completa'"
+          (click)="revealAllSteps()"
         >
-          <img class="size-full -translate-x-[19%] scale-[1.6] object-cover object-[50%_21%]" [src]="photos.tube" alt="Tubo" />
-        </div>
+          <!-- Tachuelas de bronce en las 4 esquinas -->
+          <span
+            class="pointer-events-none absolute top-1.5 left-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute top-1.5 right-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute bottom-1.5 left-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="pointer-events-none absolute right-1.5 bottom-1.5 size-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#fde68a,#92400e)] shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+            aria-hidden="true"
+          ></span>
 
-        <!-- Cartel -->
-        <div
-          class="relative z-2 ml-[18px] box-border w-[214px] self-start rounded-lg border-[5px] border-[#a16207] bg-[#fef3c7] bg-[repeating-linear-gradient(transparent_0_1.5rem,rgba(161,98,7,0.1)_1.5rem_1.55rem)] px-[0.8rem] pb-[0.8rem] pt-[0.7rem] text-[#5b3a07] shadow-[0_8px_16px_rgba(0,0,0,0.35),inset_0_0_0_2px_rgba(255,255,255,0.5)] origin-bottom [transition:opacity_0.3s_ease,transform_0.55s_cubic-bezier(0.2,1.6,0.4,1)]"
-          [class]="stage() >= 2 ? 'animate-hint-sway opacity-100 [transform:rotate(-2deg)] motion-reduce:animate-none' : 'opacity-0 [transform:rotate(-2deg)_scale(0.4)]'"
-        >
-          <span class="absolute left-[5px] top-[5px] size-[7px] rounded-full bg-[#78716c] shadow-[inset_-1px_-1px_0_rgba(0,0,0,0.35)]"></span>
-          <span class="absolute right-[5px] top-[5px] size-[7px] rounded-full bg-[#78716c] shadow-[inset_-1px_-1px_0_rgba(0,0,0,0.35)]"></span>
-          <h2 id="hint-title" class="mb-[0.4rem] mt-[0.15rem] text-center text-[1.05rem] font-black tracking-[0.04em] text-[#be123c]">{{ hint.title }}</h2>
-          <ol class="m-0 list-none p-0 font-[family-name:Segoe_Print,Brush_Script_MT,Comic_Sans_MS,cursive] text-[0.88rem] leading-[1.3] [counter-reset:step]">
+          <div class="mb-2 flex justify-center">
+            <h2
+              id="hint-title"
+              class="m-0 rounded-full border-2 border-[#fde047] bg-[linear-gradient(135deg,#be123c,#e11d48)] px-3.5 py-0.5 text-center text-[clamp(0.9rem,1.9vw,1.08rem)] font-black tracking-[0.05em] text-white shadow-[0_3px_8px_rgba(190,18,60,0.35)]"
+            >
+              {{ hint.title }}
+            </h2>
+          </div>
+
+          <ol
+            class="m-0 grid list-none grid-cols-1 gap-y-1 p-0 font-[family-name:Segoe_Print,Chalkboard_SE,Comic_Sans_MS,cursive] text-[clamp(0.84rem,1.5vw,0.98rem)] leading-[1.35] [counter-reset:step] sm:grid-cols-2 sm:gap-x-5 sm:gap-y-1.5"
+          >
             @for (s of hint.steps; track $index) {
               <li
-                class="relative mb-[0.3rem] pl-6 [counter-increment:step] [transition:opacity_0.35s_ease,transform_0.4s_cubic-bezier(0.2,1.4,0.4,1)] before:absolute before:left-0 before:top-[0.05em] before:grid before:size-[1.1rem] before:place-items-center before:rounded-full before:bg-[#ec4899] before:font-[family-name:Segoe_UI,system-ui,sans-serif] before:text-[0.7rem] before:font-extrabold before:leading-none before:text-white before:content-[counter(step)]"
-                [class]="$index < shownSteps() ? 'opacity-100 [transform:none]' : 'opacity-0 [transform:translateX(-10px)]'"
-              >{{ s }}</li>
+                class="relative pl-7 [counter-increment:step] [transition:opacity_0.35s_ease,transform_0.4s_cubic-bezier(0.2,1.4,0.4,1)] before:absolute before:top-[0.12em] before:left-0 before:grid before:size-[1.28rem] before:place-items-center before:rounded-full before:bg-[linear-gradient(135deg,#ec4899,#be123c)] before:font-[family-name:Segoe_UI,system-ui,sans-serif] before:text-[0.72rem] before:font-extrabold before:leading-none before:text-white before:shadow-[0_2px_4px_rgba(190,18,60,0.35)] before:content-[counter(step)]"
+                [class]="$index < shownSteps() ? 'translate-x-0 opacity-100' : '-translate-x-3 opacity-0'"
+              >
+                {{ s }}
+              </li>
             }
           </ol>
-          <p
-            class="mt-[0.2rem] text-right font-[family-name:Segoe_Print,Brush_Script_MT,Comic_Sans_MS,cursive] text-[0.85rem] text-[#64748b] transition-opacity duration-500 ease-[ease]"
-            [class]="done() ? 'opacity-100' : 'opacity-0'"
-          >{{ hint.outro }}</p>
+
+          <div class="mt-2 flex items-center justify-between gap-2 border-t border-[#b45309]/20 pt-2">
+            <p
+              class="m-0 font-[family-name:Segoe_Print,Chalkboard_SE,Comic_Sans_MS,cursive] text-sm font-bold text-[#78350f]"
+            >
+              @if (done()) {
+                {{ hint.outro }}
+              } @else {
+                <span class="text-xs font-semibold text-[#92400e]/80 [font-family:'Segoe_UI',system-ui,sans-serif]"
+                  >✨ Toca el cartel para ver todo</span
+                >
+              }
+            </p>
+            <button
+              #okBtn
+              type="button"
+              class="cursor-pointer rounded-full border-2 border-[#fde047] bg-[linear-gradient(135deg,#f472b6,#ec4899,#be123c)] px-5 py-1.5 font-[family-name:Segoe_UI,system-ui,sans-serif] text-sm font-extrabold leading-none text-white shadow-[0_5px_14px_rgba(236,72,153,0.45)] [transition:opacity_0.4s_ease,transform_0.5s_cubic-bezier(0.2,1.6,0.4,1)] hover:brightness-110"
+              [class]="done() ? 'pointer-events-auto animate-hint-bounce opacity-100 [transform:none] motion-reduce:animate-none' : 'pointer-events-none opacity-0 [transform:scale(0.85)]'"
+              (click)="$event.stopPropagation(); close()"
+            >
+              ¡Entendido! 🎁
+            </button>
+          </div>
         </div>
 
-        <!-- Bracitos y manos que sostienen el cartel -->
-        <span class="absolute -left-[5px] top-[142px] z-3 h-[58px] w-[15px] origin-top -rotate-[22deg] rounded-lg bg-[linear-gradient(90deg,#6b7685,#eef1f5_50%,#6b7685)]" aria-hidden="true">
-          <i class="absolute -bottom-3 left-1/2 -ml-[13px] size-[26px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff,#c4cbd6_55%,#6b7685)] shadow-[0_2px_4px_rgba(0,0,0,0.3)]"></i>
-        </span>
-        <span class="absolute -right-[5px] top-[142px] z-3 h-[58px] w-[15px] origin-top rotate-[22deg] rounded-lg bg-[linear-gradient(90deg,#6b7685,#eef1f5_50%,#6b7685)]" aria-hidden="true">
-          <i class="absolute -bottom-3 left-1/2 -ml-[13px] size-[26px] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff,#c4cbd6_55%,#6b7685)] shadow-[0_2px_4px_rgba(0,0,0,0.3)]"></i>
-        </span>
-      </div>
+        <!-- Riendas doradas derechas que conectan el cartel con el corcel 2 -->
+        <svg
+          viewBox="0 0 44 68"
+          class="h-[64px] w-[40px] overflow-visible [filter:drop-shadow(0_3px_5px_rgba(0,0,0,0.5))] max-[760px]:hidden"
+          aria-hidden="true"
+        >
+          <path d="M-2 18 Q22 30 46 18" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M-2 18 Q22 30 46 18" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="M-2 48 Q22 56 46 48" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+          <circle cx="2" cy="18" r="3.8" fill="#fde047" stroke="#92400e" stroke-width="1.6" />
+          <circle cx="2" cy="48" r="3.8" fill="#fde047" stroke="#92400e" stroke-width="1.6" />
+        </svg>
 
-      <!-- Perrito 2 (derecha) -->
-      <div
-        class="mb-3 box-border size-20 flex-none rotate-6 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_14px_rgba(0,0,0,0.4)] transition-transform delay-300 duration-[750ms] ease-[cubic-bezier(0.25,1.55,0.4,1)] motion-reduce:duration-10"
-        [class]="stage() >= 1 ? 'translate-y-0 animate-hint-bob-alt' : 'translate-y-[250%]'"
-      >
-        <img class="size-full object-cover object-[50%_30%]" [src]="photos.dogRight" alt="Perrito 2" />
+        <!-- Corcel 2: Perrito derecho -->
+        <button
+          type="button"
+          class="group/dog relative flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 max-[760px]:col-start-2 max-[760px]:row-start-1 max-[760px]:justify-self-start"
+          title="¡Guau! 🐾"
+          (click)="sound.boing()"
+        >
+          <span
+            class="relative block size-[clamp(96px,13.5dvh,138px)] animate-hint-steed-r overflow-hidden rounded-full border-[4px] border-[#fde047] bg-white shadow-[0_10px_24px_rgba(0,0,0,0.55),0_0_20px_rgba(253,224,71,0.3)] ring-[3px] ring-[#b45309] transition-transform duration-200 group-hover/dog:scale-105 motion-reduce:animate-none max-[760px]:size-[clamp(76px,10.5dvh,104px)]"
+          >
+            <img class="size-full object-cover object-[50%_25%]" [src]="photos.dogRight" alt="Corcel perrito 2" />
+          </span>
+          <span
+            class="z-2 -mt-2.5 rounded-full border-2 border-[#fde047] bg-[linear-gradient(135deg,#b45309,#78350f)] px-2.5 py-0.5 text-[0.68rem] font-extrabold tracking-[0.06em] text-[#fef3c7] uppercase shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+          >
+            🐾 Corcel 2
+          </span>
+        </button>
       </div>
-    </div>
-
-    <div class="relative z-3 box-border grid w-full place-items-center border-t-8 border-[#65a30d] bg-[linear-gradient(#92400e,#78350f)] px-4 py-[1.1rem] shadow-[inset_0_-4px_0_#84cc16]">
-      <button
-        #okBtn
-        type="button"
-        class="cursor-pointer rounded-full border-[3px] border-white bg-[linear-gradient(135deg,#f472b6,#ec4899)] px-[1.6rem] py-[0.65rem] font-[family-name:Segoe_UI,system-ui,sans-serif] text-base font-extrabold leading-none text-white shadow-[0_6px_14px_rgba(0,0,0,0.4)] [transition:opacity_0.4s_ease,transform_0.5s_cubic-bezier(0.2,1.6,0.4,1)] hover:brightness-110"
-        [class]="done() ? 'pointer-events-auto animate-hint-bounce opacity-100 [transform:none] motion-reduce:animate-none' : 'pointer-events-none opacity-0 [transform:translateY(8px)_scale(0.8)]'"
-        (click)="close()"
-      >¡Entendido! 🎁</button>
     </div>
   </section>
 </div>

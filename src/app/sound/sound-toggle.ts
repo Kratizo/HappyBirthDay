@@ -9,7 +9,7 @@ import { SoundService } from './sound.service';
     >
       <button
         type="button"
-        class="h-[2.8rem] w-[2.8rem] cursor-pointer rounded-full border-2 border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(255,255,255,0.25)] text-[1.3rem] backdrop-blur-[6px] [transition:transform_0.2s] [&:hover]:[transform:scale(1.12)]"
+        class="h-[2.8rem] w-[2.8rem] cursor-pointer rounded-full border-2 border-solid border-[#fde047]/55 bg-[#150834]/65 text-[1.3rem] shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-[8px] [transition:transform_0.2s,background-color_0.2s,border-color_0.2s] hover:border-[#fde047] hover:bg-[#2f1564]/80 [&:hover]:[transform:scale(1.12)]"
         (click)="sound.toggleMusic()"
         [attr.aria-pressed]="sound.musicEnabled()"
         [attr.aria-label]="sound.musicEnabled() ? 'Silenciar música' : 'Activar música'"
@@ -19,7 +19,7 @@ import { SoundService } from './sound.service';
       </button>
       <button
         type="button"
-        class="h-[2.8rem] w-[2.8rem] cursor-pointer rounded-full border-2 border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(255,255,255,0.25)] text-[1.3rem] backdrop-blur-[6px] [transition:transform_0.2s] [&:hover]:[transform:scale(1.12)]"
+        class="h-[2.8rem] w-[2.8rem] cursor-pointer rounded-full border-2 border-solid border-[#fde047]/55 bg-[#150834]/65 text-[1.3rem] shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-[8px] [transition:transform_0.2s,background-color_0.2s,border-color_0.2s] hover:border-[#fde047] hover:bg-[#2f1564]/80 [&:hover]:[transform:scale(1.12)]"
         (click)="sound.toggle()"
         [attr.aria-pressed]="sound.enabled()"
         [attr.aria-label]="sound.enabled() ? 'Silenciar efectos' : 'Activar efectos'"
