@@ -119,7 +119,11 @@ const PHOTO_CLICK_MESSAGES: readonly string[] = [
   'Quiero que sigas a mi lado',
   '¿Ves? Todo salió bien. ¿Me crees ahora?',
   'Te quiero de verdad, soy tomate 😳',
-  'Te gusta el tamarindo? 🫖 (era té)'
+  'Te gusta el tamarindo? 🫖 (era té)',
+  'Ves yo siempre cumplo lo que digo 😉',
+  'Esto sirvio para convencerte? 🤣',
+  'Ya no hay duvalines 😢',
+  'Espero que no te me quedes callada nunca mas 🥹'
 ];
 
 const TEXT_MESSAGES: readonly TextPayload[] = [
